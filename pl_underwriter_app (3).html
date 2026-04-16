@@ -1,0 +1,1063 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PL Underwriter — Program Eligibility Tool</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0d1b2a;
+    --navy-mid: #152334;
+    --navy-light: #1e3048;
+    --teal: #00b4a6;
+    --teal-dim: #008f83;
+    --amber: #f5a623;
+    --red: #e05252;
+    --green: #3dba7e;
+    --cream: #f7f3ed;
+    --cream-dim: #ece6dd;
+    --text-main: #1a2233;
+    --text-sub: #4a5568;
+    --border: #d4cfc8;
+    --card-bg: #ffffff;
+    --section-bg: #f9f6f2;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Instrument Sans', sans-serif;
+    background: var(--section-bg);
+    color: var(--text-main);
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  .header {
+    background: var(--navy);
+    color: #fff;
+    padding: 0 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.3);
+  }
+  .header-brand {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.3rem;
+    letter-spacing: 0.01em;
+  }
+  .header-brand span { color: var(--teal); }
+  .header-badge {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    background: var(--navy-light);
+    border: 1px solid var(--teal);
+    color: var(--teal);
+    padding: 4px 10px;
+    border-radius: 4px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  /* LAYOUT */
+  .layout {
+    display: grid;
+    grid-template-columns: 340px 1fr;
+    min-height: calc(100vh - 64px);
+  }
+
+  /* SIDEBAR */
+  .sidebar {
+    background: var(--cream);
+    border-right: 1.5px solid var(--border);
+    padding: 28px 24px;
+    overflow-y: auto;
+    position: sticky;
+    top: 64px;
+    height: calc(100vh - 64px);
+  }
+  .sidebar-title {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.68rem;
+    color: var(--text-sub);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    margin-bottom: 16px;
+  }
+
+  /* FORM GROUPS */
+  .form-group {
+    margin-bottom: 20px;
+  }
+  .form-label {
+    display: block;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--text-sub);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 6px;
+  }
+  .form-label .required { color: var(--red); margin-left: 2px; }
+  select, input[type="text"], input[type="number"] {
+    width: 100%;
+    padding: 8px 12px;
+    border: 1.5px solid var(--border);
+    border-radius: 6px;
+    font-family: 'Instrument Sans', sans-serif;
+    font-size: 0.88rem;
+    background: #fff;
+    color: var(--text-main);
+    appearance: none;
+    transition: border-color 0.15s;
+    outline: none;
+  }
+  select:focus, input:focus { border-color: var(--teal); }
+  select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%234a5568' stroke-width='1.5' fill='none'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; padding-right: 32px; }
+  
+  .radio-group { display: flex; gap: 8px; flex-wrap: wrap; }
+  .radio-btn {
+    flex: 1;
+    min-width: 70px;
+    cursor: pointer;
+  }
+  .radio-btn input { display: none; }
+  .radio-btn span {
+    display: block;
+    padding: 7px 10px;
+    border: 1.5px solid var(--border);
+    border-radius: 6px;
+    font-size: 0.82rem;
+    font-weight: 500;
+    text-align: center;
+    background: #fff;
+    color: var(--text-sub);
+    transition: all 0.15s;
+    cursor: pointer;
+  }
+  .radio-btn input:checked + span {
+    border-color: var(--teal);
+    background: #e6faf8;
+    color: var(--teal-dim);
+  }
+
+  .checkbox-group { display: flex; flex-direction: column; gap: 6px; }
+  .check-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.84rem;
+    color: var(--text-main);
+    cursor: pointer;
+  }
+  .check-item input[type="checkbox"] {
+    width: 15px; height: 15px;
+    accent-color: var(--teal);
+    cursor: pointer;
+  }
+
+  .divider {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 18px 0;
+  }
+
+  .analyze-btn {
+    width: 100%;
+    padding: 13px;
+    background: var(--navy);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-family: 'Instrument Sans', sans-serif;
+    font-size: 0.92rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+    margin-top: 8px;
+  }
+  .analyze-btn:hover { background: var(--navy-light); }
+  .analyze-btn:active { transform: scale(0.98); }
+  .analyze-btn.loading { background: var(--teal-dim); cursor: wait; }
+
+  .reset-btn {
+    width: 100%;
+    padding: 8px;
+    background: transparent;
+    color: var(--text-sub);
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    font-family: 'Instrument Sans', sans-serif;
+    font-size: 0.82rem;
+    cursor: pointer;
+    margin-top: 8px;
+    transition: border-color 0.15s;
+  }
+  .reset-btn:hover { border-color: var(--navy); color: var(--navy); }
+
+  /* MAIN CONTENT */
+  .main {
+    padding: 36px 40px;
+    overflow-y: auto;
+  }
+
+  /* WELCOME STATE */
+  .welcome {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 420px;
+    text-align: center;
+    gap: 16px;
+  }
+  .welcome-icon {
+    width: 72px; height: 72px;
+    background: var(--navy);
+    border-radius: 16px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 2rem;
+    margin-bottom: 8px;
+  }
+  .welcome h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.9rem;
+    color: var(--navy);
+  }
+  .welcome p {
+    font-size: 0.95rem;
+    color: var(--text-sub);
+    max-width: 440px;
+    line-height: 1.6;
+  }
+  .welcome-tags {
+    display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 4px;
+  }
+  .welcome-tag {
+    background: var(--cream-dim);
+    border: 1px solid var(--border);
+    color: var(--text-sub);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    padding: 4px 10px;
+    border-radius: 20px;
+  }
+
+  /* RESULTS */
+  .results { display: flex; flex-direction: column; gap: 20px; }
+
+  /* VERDICT CARD */
+  .verdict-card {
+    border-radius: 12px;
+    padding: 24px 28px;
+    display: flex;
+    align-items: flex-start;
+    gap: 20px;
+    border: 2px solid transparent;
+  }
+  .verdict-card.eligible { background: #e8faf3; border-color: var(--green); }
+  .verdict-card.ineligible { background: #fdeaea; border-color: var(--red); }
+  .verdict-card.submit { background: #fffaed; border-color: var(--amber); }
+  .verdict-icon { font-size: 2.2rem; flex-shrink: 0; margin-top: 2px; }
+  .verdict-program {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 4px;
+    opacity: 0.7;
+  }
+  .verdict-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.6rem;
+    line-height: 1.2;
+    margin-bottom: 6px;
+  }
+  .verdict-card.eligible .verdict-title { color: #1a6644; }
+  .verdict-card.ineligible .verdict-title { color: #8b1a1a; }
+  .verdict-card.submit .verdict-title { color: #7a4d00; }
+  .verdict-summary { font-size: 0.9rem; line-height: 1.6; color: var(--text-sub); }
+
+  /* DETAIL SECTIONS */
+  .detail-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  @media (max-width: 900px) { .detail-grid { grid-template-columns: 1fr; } }
+
+  .detail-card {
+    background: #fff;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .detail-card-header {
+    background: var(--navy);
+    color: #fff;
+    padding: 10px 16px;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .detail-card-body { padding: 14px 16px; }
+
+  .flag-list { display: flex; flex-direction: column; gap: 8px; }
+  .flag-item {
+    display: flex;
+    gap: 10px;
+    font-size: 0.85rem;
+    line-height: 1.5;
+    padding: 8px 10px;
+    border-radius: 6px;
+  }
+  .flag-item.prohibit { background: #fdeaea; color: #7a1a1a; }
+  .flag-item.warn { background: #fffaed; color: #6b4200; }
+  .flag-item.ok { background: #e8faf3; color: #1a5c3a; }
+  .flag-item.info { background: #e8f4ff; color: #1a3a6b; }
+  .flag-dot { flex-shrink: 0; width: 18px; height: 18px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.65rem; font-weight: 700; margin-top: 1px; }
+  .flag-item.prohibit .flag-dot { background: var(--red); color: #fff; }
+  .flag-item.warn .flag-dot { background: var(--amber); color: #fff; }
+  .flag-item.ok .flag-dot { background: var(--green); color: #fff; }
+  .flag-item.info .flag-dot { background: #4a90d9; color: #fff; }
+
+  .program-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+    font-weight: 500;
+    margin: 3px;
+  }
+  .pill-eligible { background: #e8faf3; color: #1a6644; border: 1px solid #3dba7e; }
+  .pill-ineligible { background: #fdeaea; color: #8b1a1a; border: 1px solid var(--red); }
+  .pill-submit { background: #fffaed; color: #7a4d00; border: 1px solid var(--amber); }
+
+  /* AI REASONING */
+  .ai-section {
+    background: var(--navy);
+    color: #e0e8f0;
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .ai-header {
+    padding: 12px 20px;
+    background: var(--navy-mid);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--teal);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .ai-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--teal); animation: pulse 2s ease-in-out infinite; }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.4; } }
+  .ai-body { padding: 20px 24px; font-size: 0.88rem; line-height: 1.75; white-space: pre-wrap; font-family: 'Instrument Sans', sans-serif; }
+  .ai-body p { margin-bottom: 12px; }
+
+  /* FORMS REQUIRED */
+  .forms-list { display: flex; flex-wrap: wrap; gap: 6px; }
+  .form-chip {
+    background: var(--cream);
+    border: 1px solid var(--border);
+    color: var(--navy);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    padding: 4px 10px;
+    border-radius: 4px;
+  }
+
+  /* LOADING */
+  .loading-state { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 320px; gap: 20px; }
+  .spinner { width: 44px; height: 44px; border: 3px solid var(--cream-dim); border-top: 3px solid var(--teal); border-radius: 50%; animation: spin 0.8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .loading-label { font-family: 'DM Mono', monospace; font-size: 0.8rem; color: var(--text-sub); letter-spacing: 0.08em; }
+
+  /* TOOLTIP / hint */
+  .hint {
+    font-size: 0.75rem;
+    color: var(--text-sub);
+    margin-top: 4px;
+    line-height: 1.4;
+  }
+
+  .section-sep {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 6px 0;
+  }
+  .section-sep-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.64rem;
+    color: var(--text-sub);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    white-space: nowrap;
+  }
+  .section-sep-line { flex: 1; height: 1px; background: var(--border); }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-brand">Scottsdale <span>E&S</span> / Specialty</div>
+  <div class="header-badge">PL Underwriting Tool · Rev 03-2026</div>
+</header>
+
+<div class="layout">
+
+  <!-- SIDEBAR FORM -->
+  <aside class="sidebar">
+    <div class="sidebar-title">Account Information</div>
+
+    <div class="section-sep"><div class="section-sep-line"></div><div class="section-sep-label">Policy Type</div><div class="section-sep-line"></div></div>
+
+    <div class="form-group">
+      <label class="form-label">Desired Program<span class="required">*</span></label>
+      <div class="radio-group">
+        <label class="radio-btn"><input type="radio" name="program" value="HO" checked><span>Homeowners</span></label>
+        <label class="radio-btn"><input type="radio" name="program" value="DF"><span>Dwelling Fire</span></label>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">State<span class="required">*</span></label>
+      <select id="state">
+        <option value="">Select State...</option>
+        <option>AL</option><option>AK</option><option>AZ</option><option>AR</option>
+        <option>CA</option><option>CO</option><option>CT</option><option>DC</option>
+        <option>DE</option><option>FL</option><option>GA</option><option>HI</option>
+        <option>IA</option><option>ID</option><option>IL</option><option>IN</option>
+        <option>KS</option><option>KY</option><option>LA</option><option>MA</option>
+        <option>MD</option><option>ME</option><option>MI</option><option>MN</option>
+        <option>MO</option><option>MS</option><option>MT</option><option>NC</option>
+        <option>ND</option><option>NE</option><option>NH</option><option>NJ</option>
+        <option>NM</option><option>NV</option><option>NY</option><option>OH</option>
+        <option>OK</option><option>OR</option><option>PA</option><option>RI</option>
+        <option>SC</option><option>SD</option><option>TN</option><option>TX</option>
+        <option>UT</option><option>VA</option><option>VT</option><option>WA</option>
+        <option>WI</option><option>WV</option><option>WY</option>
+      </select>
+    </div>
+
+    <div class="section-sep"><div class="section-sep-line"></div><div class="section-sep-label">Risk Details</div><div class="section-sep-line"></div></div>
+
+    <div class="form-group" id="occupancy-group">
+      <label class="form-label">Occupancy<span class="required">*</span></label>
+      <select id="occupancy">
+        <option value="">Select...</option>
+        <option value="owner_primary">Owner Primary</option>
+        <option value="owner_secondary">Owner Secondary</option>
+        <option value="tenant">Tenant / Non-Owner Occupied</option>
+        <option value="vacant">Vacant</option>
+        <option value="vacation_rental">Vacation Rental (Short-Term)</option>
+        <option value="builders_risk">Builders Risk (Ground Up)</option>
+        <option value="renovation">Renovation</option>
+        <option value="model_home">Model Home</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Number of Units</label>
+      <div class="radio-group">
+        <label class="radio-btn"><input type="radio" name="units" value="1" checked><span>1</span></label>
+        <label class="radio-btn"><input type="radio" name="units" value="2"><span>2</span></label>
+        <label class="radio-btn"><input type="radio" name="units" value="3"><span>3</span></label>
+        <label class="radio-btn"><input type="radio" name="units" value="4"><span>4</span></label>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Coverage A ($)<span class="required">*</span></label>
+      <input type="number" id="covA" placeholder="e.g. 500000" min="0">
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Total Insured Value - TIV ($)</label>
+      <input type="number" id="tiv" placeholder="Cov A+B+C+D combined" min="0">
+      <div class="hint">Sum of A+B+C+D. Used for protection class evaluation.</div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Protection Class (PPC)</label>
+      <select id="ppc">
+        <option value="">Unknown / Not Applicable</option>
+        <option value="1">1 – 2</option>
+        <option value="3">3 – 4</option>
+        <option value="5">5 – 6</option>
+        <option value="7">7</option>
+        <option value="8">8</option>
+        <option value="8B">8B</option>
+        <option value="9">9</option>
+        <option value="10">10</option>
+        <option value="X">X / Y / W</option>
+      </select>
+    </div>
+
+    <div class="section-sep"><div class="section-sep-line"></div><div class="section-sep-label">Structure</div><div class="section-sep-line"></div></div>
+
+    <div class="form-group">
+      <label class="form-label">Structure Type</label>
+      <select id="structure">
+        <option value="standard">Standard Frame / Masonry</option>
+        <option value="mobile_home">Mobile / Manufactured Home</option>
+        <option value="historic">Historic Home</option>
+        <option value="log_dome">Hand Hewn Log / Dome / Geodesic</option>
+        <option value="floating">Floating Home / Houseboat</option>
+        <option value="unique">Unique Construction (container, barndo, tiny home…)</option>
+        <option value="stand_alone_other">Stand-Alone Other Structure</option>
+        <option value="berm">Berm Home</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Year Built</label>
+      <input type="number" id="yearBuilt" placeholder="e.g. 1978" min="1800" max="2026">
+    </div>
+
+    <div class="section-sep"><div class="section-sep-line"></div><div class="section-sep-label">Systems</div><div class="section-sep-line"></div></div>
+
+    <div class="form-group">
+      <label class="form-label">Electrical System</label>
+      <select id="electrical">
+        <option value="modern">Modern / Updated (post-1965, circuit breakers)</option>
+        <option value="cb_pre1965">Circuit Breakers older than 1965</option>
+        <option value="fuses_100plus">Fuses – 100 amps or greater</option>
+        <option value="cloth_wiring">Cloth Wiring</option>
+        <option value="fuses_under100">Fuses – Less than 100 amps</option>
+        <option value="knob_tube">Knob & Tube</option>
+        <option value="aluminum">Single Strand Aluminum</option>
+        <option value="federal_pacific">Federal Pacific / Stab-Lok / Challenger / Zinsco / Recalled Panel</option>
+        <option value="double_tapped">Double Tapped</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Roof Type</label>
+      <select id="roof">
+        <option value="composition">Composition / Asphalt Shingles</option>
+        <option value="tile">Tile</option>
+        <option value="metal">Metal</option>
+        <option value="slate">Slate</option>
+        <option value="shake">Shake / Wood Shingles</option>
+        <option value="green">Green Roof</option>
+        <option value="t_lock">T-Lock Shingles</option>
+        <option value="solar_shingles">Solar Shingles</option>
+        <option value="multi_layered">Multi-Layered Roof</option>
+        <option value="other">Other</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Roof Age (years)</label>
+      <input type="number" id="roofAge" placeholder="e.g. 18" min="0" max="100">
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Plumbing Type</label>
+      <select id="plumbing">
+        <option value="copper_pex_pvc">Copper / PEX / PVC / CPVC</option>
+        <option value="galvanized">Galvanized</option>
+        <option value="polybutylene">Polybutylene</option>
+        <option value="cast_iron">Cast Iron</option>
+        <option value="mixed">Mixed</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Primary Heat Source</label>
+      <select id="heat">
+        <option value="standard">Standard (Gas / Electric / Heat Pump)</option>
+        <option value="wood_coal_primary">Woodstove / Coal / Pellet / Kerosene – PRIMARY</option>
+        <option value="wood_coal_secondary">Woodstove / Coal / Pellet / Kerosene – SECONDARY</option>
+        <option value="portable_space">Portable Space Heaters</option>
+      </select>
+    </div>
+
+    <div class="section-sep"><div class="section-sep-line"></div><div class="section-sep-label">Loss History</div><div class="section-sep-line"></div></div>
+
+    <div class="form-group">
+      <label class="form-label">Losses in Last 3 Years</label>
+      <div class="radio-group">
+        <label class="radio-btn"><input type="radio" name="losses" value="0" checked><span>0</span></label>
+        <label class="radio-btn"><input type="radio" name="losses" value="1"><span>1</span></label>
+        <label class="radio-btn"><input type="radio" name="losses" value="2"><span>2</span></label>
+        <label class="radio-btn"><input type="radio" name="losses" value="3+"><span>3+</span></label>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Any single loss over $40,000?</label>
+      <div class="radio-group">
+        <label class="radio-btn"><input type="radio" name="bigLoss" value="no" checked><span>No</span></label>
+        <label class="radio-btn"><input type="radio" name="bigLoss" value="yes"><span>Yes</span></label>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Water losses in last 3 years</label>
+      <div class="radio-group">
+        <label class="radio-btn"><input type="radio" name="waterLosses" value="0" checked><span>0</span></label>
+        <label class="radio-btn"><input type="radio" name="waterLosses" value="1"><span>1</span></label>
+        <label class="radio-btn"><input type="radio" name="waterLosses" value="2"><span>2</span></label>
+        <label class="radio-btn"><input type="radio" name="waterLosses" value="3+"><span>3+</span></label>
+      </div>
+    </div>
+
+    <div class="section-sep"><div class="section-sep-line"></div><div class="section-sep-label">Risk Characteristics</div><div class="section-sep-line"></div></div>
+
+    <div class="form-group">
+      <label class="form-label">Coverage Lapse</label>
+      <select id="lapse">
+        <option value="none">No lapse</option>
+        <option value="under1">Up to 1 year</option>
+        <option value="1to2">1–2 years</option>
+        <option value="over2">Over 2 years</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Additional Risk Factors</label>
+      <div class="checkbox-group">
+        <label class="check-item"><input type="checkbox" id="chkBankruptcy"> Open bankruptcy / foreclosure / repossession</label>
+        <label class="check-item"><input type="checkbox" id="chkStudentHousing"> Student Housing</label>
+        <label class="check-item"><input type="checkbox" id="chkDogs"> Vicious / guard dog or prior bite history</label>
+        <label class="check-item"><input type="checkbox" id="chkMjCannabis"> Marijuana / cannabis farming on premises</label>
+        <label class="check-item"><input type="checkbox" id="chkBusinessOnPremises"> Business conducted on premises</label>
+        <label class="check-item"><input type="checkbox" id="chkFarming"> Farming / grazing / farm animals on premises</label>
+        <label class="check-item"><input type="checkbox" id="chkExistingDamage"> Existing damage / unsettled loss</label>
+        <label class="check-item"><input type="checkbox" id="chkYurt"> Yurt or canvas-sided structure</label>
+        <label class="check-item"><input type="checkbox" id="chkWaiverSubro"> Waiver of subrogation requested</label>
+        <label class="check-item"><input type="checkbox" id="chkSwimmingPool"> Unfenced swimming pool</label>
+        <label class="check-item"><input type="checkbox" id="chkTrampoline"> Trampoline on premises</label>
+        <label class="check-item"><input type="checkbox" id="chkHighProfile"> High-profile occupation (athlete, entertainer, politician)</label>
+        <label class="check-item"><input type="checkbox" id="chk3Mortgagees"> Three or more mortgagees</label>
+      </div>
+    </div>
+
+    <button class="analyze-btn" id="analyzeBtn" onclick="runAnalysis()">
+      ⚡ Analyze Eligibility
+    </button>
+    <button class="reset-btn" onclick="resetForm()">Reset Form</button>
+  </aside>
+
+  <!-- MAIN PANEL -->
+  <main class="main" id="mainPanel">
+    <div class="welcome" id="welcomeState">
+      <div class="welcome-icon">🏠</div>
+      <h2>Program Eligibility Analyzer</h2>
+      <p>Complete the account details on the left and click <strong>Analyze Eligibility</strong> to receive an instant underwriting determination based on Scottsdale E&S/Specialty guidelines.</p>
+      <div class="welcome-tags">
+        <span class="welcome-tag">HO Non-Admitted</span>
+        <span class="welcome-tag">Dwelling Fire Non-Admitted</span>
+        <span class="welcome-tag">Rev 03-2026</span>
+        <span class="welcome-tag">Countrywide</span>
+      </div>
+    </div>
+    <div id="resultsArea" style="display:none;"></div>
+  </main>
+
+</div>
+
+<script>
+// ─── GUIDELINES DATA ───────────────────────────────────────────────────────
+const GUIDELINES = {
+  HO: {
+    name: "Homeowners Non-Admitted",
+    company: "SIC / SIN / SSLIC",
+    forms: ["HO-3","HO-4","HO-5","HO-6","HO-8"],
+    minPremium: 500,
+    maxTIV: 25000000,
+    minCovA: {KY:100000,LA:200000,MI:250000,MO:75000,NE:50000,NM:75000,OK:75000,TN:150000,WV:150000},
+    prohibitedOccupancies: ["vacant","model_home","stand_alone_other"],
+    prohibitedStructures: ["mobile_home","floating","unique"],
+    woodstoveAsSecondaryOk: true,
+    woodstoveAsPrimaryProhibit: true,
+  },
+  DF: {
+    name: "Dwelling Fire Non-Admitted",
+    company: "SIC / SIN / SSLIC",
+    forms: ["DP-1","DP-3"],
+    minPremium: 500,
+    maxTIV: 25000000,
+    minCovA: {MI_T1:250000, MI_T23:100000, NM:75000},
+    prohibitedOccupancies: [],
+    prohibitedStructures: [],
+    woodstoveAsSecondaryOk: true,
+    woodstoveAsPrimaryProhibit: false,
+    maxUnits: 4,
+  }
+};
+
+// ─── ROOF MAX AGE ──────────────────────────────────────────────────────────
+const ROOF_MAX_AGE = {
+  composition: 25, tile: 25, metal: 40, slate: 40, shake: 20, green: 40, other: 20
+};
+
+// ─── HELPERS ───────────────────────────────────────────────────────────────
+function getVal(id) { const el = document.getElementById(id); return el ? el.value : ''; }
+function getRadio(name) { const el = document.querySelector(`input[name="${name}"]:checked`); return el ? el.value : ''; }
+function getCheck(id) { const el = document.getElementById(id); return el ? el.checked : false; }
+
+function resetForm() {
+  document.querySelectorAll('select, input[type="text"], input[type="number"]').forEach(el => { el.value = ''; });
+  document.querySelectorAll('input[type="radio"]').forEach(el => { el.checked = false; });
+  document.querySelectorAll('input[type="checkbox"]').forEach(el => { el.checked = false; });
+  // re-check defaults
+  document.querySelector('input[name="program"][value="HO"]').checked = true;
+  document.querySelector('input[name="units"][value="1"]').checked = true;
+  document.querySelector('input[name="losses"][value="0"]').checked = true;
+  document.querySelector('input[name="bigLoss"][value="no"]').checked = true;
+  document.querySelector('input[name="waterLosses"][value="0"]').checked = true;
+  document.getElementById('welcomeState').style.display = 'flex';
+  document.getElementById('resultsArea').style.display = 'none';
+}
+
+// ─── PRE-ANALYSIS (rule-based) ─────────────────────────────────────────────
+function localAnalysis() {
+  const program = getRadio('program') || 'HO';
+  const state = getVal('state');
+  const occupancy = getVal('occupancy');
+  const units = parseInt(getRadio('units') || '1');
+  const covA = parseFloat(getVal('covA')) || 0;
+  const tiv = parseFloat(getVal('tiv')) || covA;
+  const ppc = getVal('ppc');
+  const structure = getVal('structure');
+  const yearBuilt = parseInt(getVal('yearBuilt')) || null;
+  const electrical = getVal('electrical');
+  const roof = getVal('roof');
+  const roofAge = parseInt(getVal('roofAge')) || null;
+  const plumbing = getVal('plumbing');
+  const heat = getVal('heat');
+  const losses = getRadio('losses') || '0';
+  const bigLoss = getRadio('bigLoss') === 'yes';
+  const waterLosses = getRadio('waterLosses') || '0';
+  const lapse = getVal('lapse');
+
+  const flags = { prohibit: [], submit: [], warn: [], ok: [] };
+
+  // --- PROGRAM-LEVEL CHECKS ---
+  if (program === 'HO') {
+    if (['vacant','model_home'].includes(occupancy)) flags.prohibit.push('Vacant and Model Home are not eligible under HO – refer to Dwelling Fire program');
+    if (['mobile_home','floating','unique'].includes(structure)) flags.prohibit.push(`${structure.replace('_',' ')} structure must be written under Dwelling Fire program`);
+    if (units > 2) flags.prohibit.push('HO-3/5/8 limited to 2 single-family units maximum');
+    if (heat === 'wood_coal_primary') flags.prohibit.push('Woodstove / coal / pellet / kerosene as PRIMARY heat source is prohibited on Homeowners');
+    if (['fuses_under100','knob_tube','aluminum','federal_pacific','double_tapped'].includes(electrical)) {
+      flags.prohibit.push(`Electrical system "${electrical.replace(/_/g,' ')}" is prohibited — system must be fully replaced within 30 days with documentation`);
+    }
+    if (roof === 'solar_shingles') flags.prohibit.push('Solar shingles are a prohibited risk');
+    if (roof === 't_lock' || roof === 'multi_layered') flags.prohibit.push('T-Lock shingles / multi-layered roofs are prohibited');
+  }
+
+  if (program === 'DF') {
+    if (units > 4) flags.prohibit.push('Dwelling Fire limited to 4-unit maximum');
+    if (['fuses_under100','knob_tube','aluminum','federal_pacific','double_tapped'].includes(electrical)) {
+      flags.prohibit.push(`Electrical system "${electrical.replace(/_/g,' ')}" is prohibited — system must be fully replaced within 30 days`);
+    }
+    if (roof === 'solar_shingles') flags.prohibit.push('Solar shingles – ineligible risk');
+    if (roof === 't_lock' || roof === 'multi_layered') flags.prohibit.push('T-Lock shingles / multi-layered roofs are prohibited');
+    if (heat === 'portable_space') flags.prohibit.push('Portable space heaters are prohibited (both primary and secondary)');
+  }
+
+  // --- COMMON PROHIBITS ---
+  if (getCheck('chkBankruptcy')) flags.prohibit.push('Open bankruptcy / foreclosure / repossession is prohibited');
+  if (getCheck('chkStudentHousing')) flags.prohibit.push('Student Housing is a prohibited risk');
+  if (getCheck('chkMjCannabis')) flags.prohibit.push('Marijuana / cannabis farming on premises is prohibited');
+  if (getCheck('chkYurt')) flags.prohibit.push('Yurts / canvas-sided structures are prohibited');
+  if (getCheck('chkWaiverSubro')) flags.prohibit.push('Waiver of Subrogation is not permitted');
+  if (getCheck('chk3Mortgagees')) flags.prohibit.push('Dwellings with three or more mortgagees are prohibited');
+  if (heat === 'portable_space') flags.prohibit.push('Portable space heaters (primary or secondary) are prohibited');
+
+  // --- SUBMIT TRIGGERS ---
+  if (losses === '3+') flags.submit.push('Three or more losses in last 3 years – submit to underwriter');
+  if (bigLoss) flags.submit.push('Single loss over $40,000 in last 3 years – submit');
+  if (getCheck('chkExistingDamage')) flags.submit.push('Existing damage or unsettled loss – submit');
+  if (getCheck('chkBusinessOnPremises')) flags.submit.push('Business conducted on premises – submit');
+  if (getCheck('chkHighProfile')) flags.submit.push('High-profile occupation (athlete/entertainer/politician) – submit');
+  if (getCheck('chkFarming')) flags.submit.push('Farming / grazing / farm animals on premises – submit');
+  if (getCheck('chkDogs')) flags.submit.push('Vicious / guard dog or prior bite history – submit (Limited Animal Liability may apply)');
+
+  // PPC high-value submit
+  const highPPCStates = ['8B','9','10','X'];
+  if (highPPCStates.includes(ppc)) {
+    const threshold = (state === 'CA') ? 2000000 : 1000000;
+    if (tiv > threshold) flags.submit.push(`TIV over $${threshold.toLocaleString()} in PC ${ppc} – submit with Protection Class Questionnaire UTZ-QUES-1`);
+    if (tiv > 5000000) flags.submit.push('TIV over $5,000,000 in high PPC – renewal submit required');
+    if (state === 'AZ' || state === 'ID' || state === 'MT' || state === 'NM' || state === 'NV' || state === 'OK' || state === 'OR' || state === 'TX' || state === 'UT' || state === 'WA' || state === 'WY') {
+      if (roof === 'shake') flags.prohibit.push(`Shake / wood shingles in ${state} with high/very high hazard group – ineligible`);
+    }
+  }
+
+  // Roof age
+  if (roof && roofAge !== null && ROOF_MAX_AGE[roof]) {
+    if (roofAge > ROOF_MAX_AGE[roof]) flags.warn.push(`${roof.replace('_',' ')} roof at ${roofAge} years exceeds ${ROOF_MAX_AGE[roof]}-year update requirement — roof exclusion endorsement required`);
+    else flags.ok.push(`Roof age within ${ROOF_MAX_AGE[roof]}-year update requirement ✓`);
+  }
+
+  // Electrical exceptions
+  if (['cb_pre1965','fuses_100plus','cloth_wiring'].includes(electrical)) {
+    flags.warn.push('Electrical exception requires licensed electrician inspection within 30 days + 10% surcharge + minimum $5,000 AOP');
+  }
+  if (electrical === 'modern') flags.ok.push('Electrical system meets eligibility requirements ✓');
+
+  // Water losses
+  const waterCount = parseInt(waterLosses) || 0;
+  if (program === 'HO') {
+    if (waterCount >= 2 && ['HO-3','HO-5'].includes('HO-3')) {
+      if (waterCount >= 4) flags.prohibit.push('HO-3/HO-5 with 4 or more water losses in last 3 years – prohibited');
+      else if (waterCount >= 2) flags.submit.push('HO-3/HO-5 with 2 or more water losses in last 3 years – submit');
+    }
+    if (waterCount >= 2 && ['HO-4','HO-6'].includes(occupancy)) flags.prohibit.push('HO-4/HO-6 with 2 or more water losses – prohibited');
+  }
+  if (program === 'DF' && waterCount >= 2) flags.submit.push('DP-3 with 2 or more water losses in last 3 years – submit; 4+ prohibited');
+
+  // Plumbing
+  if (['galvanized','polybutylene','cast_iron'].includes(plumbing)) {
+    flags.warn.push('Plumbing type (galvanized/polybutylene/cast iron) ineligible for water damage coverage – Water Damage Exclusion form required');
+  }
+  if (plumbing === 'copper_pex_pvc') {
+    if (yearBuilt && (2026 - yearBuilt) > 40) flags.warn.push('Copper/PEX/PVC plumbing exceeds 40-year update requirement — update documentation required or water damage exclusion');
+    else flags.ok.push('Plumbing type eligible for water damage coverage ✓');
+  }
+
+  // Coverage lapse
+  if (lapse === 'under1') flags.warn.push('Coverage lapse up to 1 year – minimum $2,500 deductible required');
+  if (lapse === '1to2') flags.warn.push('Coverage lapse 1–2 years – 15% surcharge, minimum $5,000 deductible, no credit');
+  if (lapse === 'over2') flags.submit.push('Coverage lapse over 2 years – submit with current photos and reason; basic form only; coastal states ineligible for wind');
+
+  // Wood/coal heat
+  if (heat === 'wood_coal_secondary') {
+    flags.warn.push('Woodstove/coal as secondary heat – $35 premium charge + UTX-QUES-304 questionnaire + photo required');
+    if (highPPCStates.includes(ppc)) flags.warn.push('Wood/coal in high PPC – Protection Class Questionnaire UTZ-QUES-1 required; 20-min fire dept response time required');
+  }
+  if (heat === 'wood_coal_primary' && program === 'DF') {
+    flags.warn.push('Woodstove/coal as PRIMARY heat on DF – DP-1 only, 10% surcharge, $35 charge, questionnaire + photo required');
+  }
+
+  // Swimming pool
+  if (getCheck('chkSwimmingPool')) {
+    if (highPPCStates.includes(ppc)) flags.submit.push('Unfenced swimming pool in high PPC (8B/9/10/X) – submit; consider excluding');
+    else flags.warn.push('Unfenced swimming pool in PC 1–8 – attach Swimming Pool Exclusion form UTS-486');
+  }
+  if (getCheck('chkTrampoline')) flags.warn.push('Trampoline – attach Trampoline Liability Exclusion form UTS-315s');
+
+  // TIV max
+  if (tiv > 25000000) flags.prohibit.push('TIV exceeds $25,000,000 maximum — ineligible');
+  if (tiv > 0 && tiv <= 25000000) flags.ok.push('TIV within maximum $25M program limit ✓');
+
+  // Min Cov A
+  if (state && covA > 0) {
+    const guide = GUIDELINES[program];
+    const min = guide.minCovA ? guide.minCovA[state] : null;
+    if (min && covA < min) flags.prohibit.push(`Coverage A $${covA.toLocaleString()} below state minimum of $${min.toLocaleString()} for ${state}`);
+    else if (min) flags.ok.push(`Coverage A meets ${state} state minimum of $${min.toLocaleString()} ✓`);
+  }
+
+  // Shake roof states
+  if (roof === 'shake' && ['CA','CO'].includes(state)) flags.prohibit.push(`Shake / wood shingles ineligible in ${state}`);
+
+  // Occupancy-specific
+  if (occupancy === 'vacation_rental') flags.warn.push('Vacation Rental – UTZ-SUPP-5 Supplemental Application required; minimum renter age 21');
+  if (occupancy === 'vacant') {
+    flags.warn.push('Vacant – UTZ-SUPP-7 Supplemental Application required');
+    if (program === 'HO') flags.prohibit.push('Vacant / Unoccupied dwellings are not eligible under HO program – use Dwelling Fire');
+  }
+  if (occupancy === 'builders_risk') flags.warn.push('Builders Risk – UTZ-SUPP-3 Residential Builders Risk Supplemental required; work by licensed contractor');
+  if (structure === 'mobile_home' && program === 'DF') {
+    flags.warn.push('Mobile Home: must be tied down / permanent foundation, 40ft+ length, 10ft+ width; 20% surcharge; DP-1 only');
+    flags.warn.push('Mobile Homes older than 20 years are prohibited');
+  }
+
+  // Determine overall verdict
+  let verdict = 'eligible';
+  let recommendedForms = [];
+
+  if (flags.prohibit.length > 0) verdict = 'ineligible';
+  else if (flags.submit.length > 0) verdict = 'submit';
+
+  // Recommend form types
+  if (program === 'HO') {
+    if (occupancy === 'owner_primary' || occupancy === 'owner_secondary') recommendedForms = ['HO-3 (Special)','HO-5 (Comprehensive)','HO-8 (Modified – if historic/older)'];
+    if (occupancy === 'tenant') recommendedForms = ['HO-4 (Contents/Renters)'];
+    if (['builders_risk','renovation'].includes(occupancy)) recommendedForms = ['HO-3','HO-5'];
+  }
+  if (program === 'DF') {
+    recommendedForms = ['DP-1 (Basic)'];
+    if (!['mobile_home','floating','unique'].includes(structure) && !['vacant','vacation_rental'].includes(occupancy)) recommendedForms.push('DP-3 (Comprehensive)');
+  }
+
+  return { verdict, flags, recommendedForms, program, state, occupancy, covA, tiv, ppc, structure, roof, roofAge, electrical, plumbing, heat, losses, bigLoss, waterLosses, lapse, yearBuilt, units };
+}
+
+// ─── AI NARRATIVE ───────────────────────────────────────────────────────────
+async function getAIAnalysis(data) {
+  const contextStr = JSON.stringify(data, null, 2);
+  const prompt = `You are a senior Personal Lines underwriter at Scottsdale E&S/Specialty reviewing a non-admitted program application. Based on the following pre-analysis results and account data, write a concise professional underwriting narrative (3–5 paragraphs) explaining:
+1. The recommended program eligibility determination (eligible / submit to underwriter / ineligible) and the primary reason
+2. Key underwriting concerns or positive factors discovered
+3. Any required conditions, endorsements, or surcharges if binding
+4. A brief underwriter recommendation
+
+Be direct, professional, and reference specific guideline criteria. Use underwriting terminology.
+
+Account Data & Pre-Analysis:
+${contextStr}
+
+Scottsdale E&S/Specialty Programs: Homeowners (HO-3/4/5/6/8) and Dwelling Fire (DP-1/DP-3), Non-Admitted, Published 03-2026.`;
+
+  const response = await fetch("https://api.anthropic.com/v1/messages", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      model: "claude-sonnet-4-20250514",
+      max_tokens: 1000,
+      messages: [{ role: "user", content: prompt }]
+    })
+  });
+  const json = await response.json();
+  return json.content?.map(b => b.text || '').join('') || 'Unable to generate AI analysis.';
+}
+
+// ─── RENDER RESULTS ─────────────────────────────────────────────────────────
+function renderResults(data, aiText) {
+  const { verdict, flags, recommendedForms, program, state, occupancy, covA, tiv, ppc } = data;
+
+  const verdictConfig = {
+    eligible: { icon:'✅', label:'ELIGIBLE', title:'Account Appears Eligible', cls:'eligible' },
+    ineligible: { icon:'🚫', label:'INELIGIBLE', title:'Account Is Not Eligible', cls:'ineligible' },
+    submit: { icon:'⚠️', label:'SUBMIT TO UNDERWRITER', title:'Requires Underwriter Review', cls:'submit' },
+  };
+  const vc = verdictConfig[verdict];
+
+  const summaryText = {
+    eligible: `Based on the information provided, this ${program} account appears to meet program guidelines. Review required forms and apply applicable surcharges/credits before binding.`,
+    ineligible: `One or more hard stops exist that make this risk ineligible for the ${program} Non-Admitted program. Review prohibited items below.`,
+    submit: `This account has factors requiring underwriter review before binding. Do not bind without approval.`,
+  };
+
+  const renderFlags = (list, type) => list.map(f => `
+    <div class="flag-item ${type}">
+      <div class="flag-dot">${type==='prohibit'?'✕':type==='warn'?'!':type==='ok'?'✓':'i'}</div>
+      <div>${f}</div>
+    </div>`).join('');
+
+  const html = `
+    <div class="results">
+      <!-- VERDICT -->
+      <div class="verdict-card ${vc.cls}">
+        <div class="verdict-icon">${vc.icon}</div>
+        <div>
+          <div class="verdict-program">${GUIDELINES[program].name} · ${state || 'State TBD'} · ${occupancy?.replace(/_/g,' ') || 'Occupancy TBD'}</div>
+          <div class="verdict-title">${vc.title}</div>
+          <div class="verdict-summary">${summaryText[verdict]}</div>
+          ${recommendedForms.length ? `<div style="margin-top:12px;">${recommendedForms.map(f=>`<span class="program-pill pill-eligible">${f}</span>`).join('')}</div>` : ''}
+        </div>
+      </div>
+
+      <!-- FLAGS GRID -->
+      <div class="detail-grid">
+        ${flags.prohibit.length ? `
+        <div class="detail-card">
+          <div class="detail-card-header">🚫 Hard Stops — Prohibit</div>
+          <div class="detail-card-body">
+            <div class="flag-list">${renderFlags(flags.prohibit, 'prohibit')}</div>
+          </div>
+        </div>` : ''}
+
+        ${flags.submit.length ? `
+        <div class="detail-card">
+          <div class="detail-card-header">⚠️ Submit to Underwriter</div>
+          <div class="detail-card-body">
+            <div class="flag-list">${renderFlags(flags.submit, 'warn')}</div>
+          </div>
+        </div>` : ''}
+
+        ${flags.warn.length ? `
+        <div class="detail-card">
+          <div class="detail-card-header">📋 Conditions / Requirements</div>
+          <div class="detail-card-body">
+            <div class="flag-list">${renderFlags(flags.warn, 'warn')}</div>
+          </div>
+        </div>` : ''}
+
+        ${flags.ok.length ? `
+        <div class="detail-card">
+          <div class="detail-card-header">✅ Meets Guidelines</div>
+          <div class="detail-card-body">
+            <div class="flag-list">${renderFlags(flags.ok, 'ok')}</div>
+          </div>
+        </div>` : ''}
+      </div>
+
+      <!-- AI REASONING -->
+      <div class="ai-section">
+        <div class="ai-header">
+          <div class="ai-dot"></div>
+          AI Underwriting Narrative
+        </div>
+        <div class="ai-body">${aiText.replace(/\n\n/g,'</p><p>').replace(/^/,'<p>') + '</p>'}</div>
+      </div>
+
+      <!-- DISCLAIMER -->
+      <div style="font-size:0.75rem;color:var(--text-sub);line-height:1.5;padding:4px 0;">
+        <strong>Disclaimer:</strong> This tool provides guidance based on published Scottsdale E&S/Specialty Non-Admitted guidelines (Rev 03-2026). Always refer to your agency contract and consult your underwriter for binding authority, facultative reinsurance requirements, and state-specific exceptions not captured here. This does not constitute a coverage commitment.
+      </div>
+    </div>
+  `;
+
+  document.getElementById('welcomeState').style.display = 'none';
+  const ra = document.getElementById('resultsArea');
+  ra.style.display = 'block';
+  ra.innerHTML = html;
+}
+
+function renderLoading() {
+  document.getElementById('welcomeState').style.display = 'none';
+  const ra = document.getElementById('resultsArea');
+  ra.style.display = 'block';
+  ra.innerHTML = `
+    <div class="loading-state">
+      <div class="spinner"></div>
+      <div class="loading-label">Analyzing eligibility against program guidelines…</div>
+    </div>`;
+}
+
+// ─── MAIN ENTRY ─────────────────────────────────────────────────────────────
+async function runAnalysis() {
+  const btn = document.getElementById('analyzeBtn');
+  btn.classList.add('loading');
+  btn.textContent = 'Analyzing…';
+  renderLoading();
+
+  try {
+    const data = localAnalysis();
+    const aiText = await getAIAnalysis(data);
+    renderResults(data, aiText);
+  } catch(e) {
+    const data = localAnalysis();
+    renderResults(data, 'AI narrative unavailable — please review the rule-based flags above and consult your underwriter.');
+  } finally {
+    btn.classList.remove('loading');
+    btn.textContent = '⚡ Analyze Eligibility';
+  }
+}
+</script>
+</body>
+</html>
